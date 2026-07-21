@@ -72,4 +72,47 @@ export class UsersRepository {
   async list(tx: Db, tenantId: string): Promise<User[]> {
     return tx.select().from(users).where(eq(users.tenantId, tenantId));
   }
+
+  async setPasswordHash(
+    tx: Db,
+    tenantId: string,
+    id: string,
+    passwordHash: string,
+  ): Promise<void> {
+    await tx
+      .update(users)
+      .set({ passwordHash, updatedAt: new Date() })
+      .where(and(eq(users.tenantId, tenantId), eq(users.id, id)));
+  }
+
+  async setStatus(tx: Db, tenantId: string, id: string, status: string): Promise<void> {
+    await tx
+      .update(users)
+      .set({ status, updatedAt: new Date() })
+      .where(and(eq(users.tenantId, tenantId), eq(users.id, id)));
+  }
+
+  async setTotpSecret(
+    tx: Db,
+    tenantId: string,
+    id: string,
+    totpSecretEncrypted: string,
+  ): Promise<void> {
+    await tx
+      .update(users)
+      .set({ totpSecretEncrypted, updatedAt: new Date() })
+      .where(and(eq(users.tenantId, tenantId), eq(users.id, id)));
+  }
+
+  async setTotpEnabled(
+    tx: Db,
+    tenantId: string,
+    id: string,
+    enabled: boolean,
+  ): Promise<void> {
+    await tx
+      .update(users)
+      .set({ totpEnabled: enabled, updatedAt: new Date() })
+      .where(and(eq(users.tenantId, tenantId), eq(users.id, id)));
+  }
 }

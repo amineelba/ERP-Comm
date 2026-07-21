@@ -19,6 +19,7 @@ const ALLOWED_PATH_SEGMENTS = [
   // through a repository, same as production code.
   "/tests/integration/db/",
   "/tests/integration/tenancy/",
+  "/tests/integration/audit/",
 ];
 
 const RESTRICTED_SOURCES = new Set(["pg"]);

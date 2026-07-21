@@ -1,14 +1,17 @@
 import { describe, expect, it } from "vitest";
 import { ResendEmailAdapter } from "@/shared/adapters/resend/resend-email-adapter";
 import { BlobStorageAdapter } from "@/shared/adapters/blob/blob-storage-adapter";
-import { DurableQueueAdapter } from "@/shared/adapters/queue/durable-queue-adapter";
 import { PdfRenderAdapter } from "@/shared/adapters/pdf/pdf-render-adapter";
 
 /**
- * Real adapters are intentionally unimplemented until their Phase 1/3 slot
- * (architecture.md §8.6, §11). These tests only pin the seam: constructing
- * the adapter and calling it must fail loudly, not silently no-op, so a
- * caller can never mistake a stub for a working integration.
+ * Resend/Blob/PDF are intentionally unimplemented until real vendor
+ * credentials exist (Resend, blob storage) or their Phase 3 slot (PDF,
+ * architecture.md §11) — see the Phase 1 report's open items. These tests
+ * only pin the seam: constructing the adapter and calling it must fail
+ * loudly, not silently no-op, so a caller can never mistake a stub for a
+ * working integration. DurableQueueAdapter is no longer a stub — it's a
+ * real pg-boss adapter (docs/adr/0002), exercised end-to-end in
+ * tests/integration/queue/pgboss-adapter.test.ts.
  */
 describe("unimplemented real adapters fail loudly", () => {
   it("ResendEmailAdapter.send rejects", async () => {
@@ -27,19 +30,6 @@ describe("unimplemented real adapters fail loudly", () => {
       adapter.getSignedDownloadUrl("k", { expiresInSeconds: 60 }),
     ).rejects.toThrow(/not wired yet/);
     await expect(adapter.delete("k")).rejects.toThrow(/not wired yet/);
-  });
-
-  it("DurableQueueAdapter methods reject/throw", async () => {
-    const adapter = new DurableQueueAdapter();
-    await expect(
-      adapter.enqueue("job.type", {
-        tenantId: "t",
-        correlationId: "c",
-        idempotencyKey: "k",
-        data: {},
-      }),
-    ).rejects.toThrow(/not wired yet/);
-    expect(() => adapter.subscribe("job.type", async () => {})).toThrow(/not wired yet/);
   });
 
   it("PdfRenderAdapter.render rejects", async () => {

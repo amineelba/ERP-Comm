@@ -28,7 +28,9 @@ export default defineConfig({
         "**/*.config.*",
         "src/shared/ports/**",
         "src/shared/db/migrate.ts",
+        "src/shared/db/provision.ts",
         "src/shared/db/schema.ts",
+        "src/shared/db/schema/**",
       ],
       thresholds: {
         lines: 70,

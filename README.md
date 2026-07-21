@@ -33,8 +33,9 @@ required variable.
 
 `DATABASE_URL` is the connection the **running app** (and tests) use — a least-privilege,
 non-superuser role (`erp_app`) that Row-Level Security actually applies to.
-`DATABASE_ADMIN_URL` is a table-owner role with DDL/GRANT privileges, used **only** by
-`drizzle-kit`/`db:migrate`/`db:provision`.
+`DATABASE_ADMIN_URL` is a table-owner role with DDL/GRANT privileges, used by
+`drizzle-kit`/`db:migrate`/`db:provision`, and by the durable queue adapter (pg-boss manages
+its own `pgboss` schema — see docs/adr/0002).
 
 This split exists because PostgreSQL never enforces RLS for a superuser, and
 `FORCE ROW LEVEL SECURITY` only changes behavior for a non-superuser table _owner_ — if the

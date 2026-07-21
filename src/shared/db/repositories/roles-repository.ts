@@ -108,4 +108,14 @@ export class RoleAssignmentsRepository {
       );
     return rows.map((r) => r.code);
   }
+
+  async listRoleIdsForUser(tx: Db, tenantId: string, userId: string): Promise<string[]> {
+    const rows = await tx
+      .select({ roleId: roleAssignments.roleId })
+      .from(roleAssignments)
+      .where(
+        and(eq(roleAssignments.tenantId, tenantId), eq(roleAssignments.userId, userId)),
+      );
+    return rows.map((r) => r.roleId);
+  }
 }

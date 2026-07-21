@@ -5,7 +5,7 @@ multi-tenant-capable modular monolith — see `docs/architecture.md` for the ful
 architecture (the source of truth for every decision below) and `docs/claude-code-prompt.md`
 for the build contract this codebase is developed against.
 
-**Status:** Phase 0 — bootstrap skeleton. No business modules yet; those start in Phase 1.
+**Status:** Phase 1 — Foundation (tenancy/RLS, identity, RBAC+ABAC, numbering, audit) in progress.
 
 ## Prerequisites
 
@@ -19,13 +19,30 @@ for the build contract this codebase is developed against.
 
 ```bash
 pnpm install
-cp .env.example .env.local   # then edit DATABASE_URL if your local Postgres differs
-pnpm db:migrate               # applies migrations from src/shared/db/migrations
+cp .env.example .env.local   # then edit the DB URLs if your local Postgres differs
+                              # and set ENCRYPTION_KEY/AUTH_SECRET (see comments in the file)
+pnpm db:setup                 # runs migrations, then provisions the restricted app role
 ```
 
 `.env.local` is loaded by Next.js automatically for `pnpm dev`/`build`/`start`, and by the
-Drizzle scripts (`drizzle.config.ts`, `src/shared/db/migrate.ts`) via `dotenv`. It is
-git-ignored — never commit real secrets; `.env.example` documents every required variable.
+Drizzle scripts (`drizzle.config.ts`, `src/shared/db/migrate.ts`, `src/shared/db/provision.ts`)
+via `dotenv`. It is git-ignored — never commit real secrets; `.env.example` documents every
+required variable.
+
+### Two database roles, on purpose
+
+`DATABASE_URL` is the connection the **running app** (and tests) use — a least-privilege,
+non-superuser role (`erp_app`) that Row-Level Security actually applies to.
+`DATABASE_ADMIN_URL` is a table-owner role with DDL/GRANT privileges, used **only** by
+`drizzle-kit`/`db:migrate`/`db:provision`.
+
+This split exists because PostgreSQL never enforces RLS for a superuser, and
+`FORCE ROW LEVEL SECURITY` only changes behavior for a non-superuser table _owner_ — if the
+app connected as the same role that ran migrations (and thus owns every table), every RLS
+policy in `src/shared/db/migrations/0002_enable_row_level_security.sql` would be silently
+inert. `pnpm db:provision` (idempotent, safe to rerun every deploy) creates `erp_app` and
+grants it row-level access — nothing more — to every table, including ones added by later
+migrations. See `src/shared/kernel/env.ts` and `docs/architecture.md` §5.2.
 
 ## Running
 
@@ -64,11 +81,14 @@ machine without that cache (CI does this automatically).
 ## Database
 
 - **ORM:** Drizzle ORM + Drizzle Kit, versioned migrations only — no GUI schema edits
-  (ADR-005). Schema root: `src/shared/db/schema.ts` (empty until Phase 1's tenant/user
-  tables land).
+  (ADR-005). Schema root: `src/shared/db/schema.ts`, re-exporting per-entity files under
+  `src/shared/db/schema/` (tenants, users, roles, numbering, audit, auth, reference data).
 - **Migrations:** `src/shared/db/migrations/`, generated with `pnpm db:generate` (or
-  `drizzle-kit generate --custom` for hand-written SQL) and applied with `pnpm db:migrate`.
-- **Inspect:** `pnpm db:studio` opens Drizzle Studio against `DATABASE_URL`.
+  `drizzle-kit generate --custom` for hand-written SQL) and applied with `pnpm db:migrate`
+  (uses `DATABASE_ADMIN_URL`).
+- **Row-Level Security:** every tenant-scoped table has RLS enabled + forced
+  (`0002_enable_row_level_security.sql`) — see "Two database roles, on purpose" above.
+- **Inspect:** `pnpm db:studio` opens Drizzle Studio against `DATABASE_ADMIN_URL`.
 
 ## Repository layout
 

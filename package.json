@@ -25,13 +25,19 @@
     "test:e2e": "playwright test",
     "db:generate": "drizzle-kit generate",
     "db:migrate": "tsx src/shared/db/migrate.ts",
+    "db:provision": "tsx src/shared/db/provision.ts",
+    "db:setup": "pnpm db:migrate && pnpm db:provision",
     "db:studio": "drizzle-kit studio",
     "prepare": "husky"
   },
   "dependencies": {
+    "@node-rs/argon2": "^2.0.2",
     "next": "^15.5.4",
+    "otpauth": "^9.5.1",
+    "pg-boss": "^12.0.0",
     "react": "^19.2.0",
     "react-dom": "^19.2.0",
+    "uuidv7": "^1.2.1",
     "zod": "^3.24.1",
     "drizzle-orm": "^0.44.6",
     "pg": "^8.16.3"

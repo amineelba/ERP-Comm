@@ -8,6 +8,20 @@
       "when": 1784624150942,
       "tag": "0000_enable_extensions",
       "breakpoints": true
+    },
+    {
+      "idx": 1,
+      "version": "7",
+      "when": 1784625419550,
+      "tag": "0001_tenancy_identity_kernel",
+      "breakpoints": true
+    },
+    {
+      "idx": 2,
+      "version": "7",
+      "when": 1784625425443,
+      "tag": "0002_enable_row_level_security",
+      "breakpoints": true
     }
   ]
 }

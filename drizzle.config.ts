@@ -12,7 +12,7 @@ export default defineConfig({
   schema: "./src/shared/db/schema.ts",
   out: "./src/shared/db/migrations",
   dbCredentials: {
-    url: env.DATABASE_URL,
+    url: env.DATABASE_ADMIN_URL ?? env.DATABASE_URL,
   },
   strict: true,
   verbose: true,

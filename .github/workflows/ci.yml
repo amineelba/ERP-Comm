@@ -11,9 +11,18 @@ concurrency:
   cancel-in-progress: true
 
 env:
-  DATABASE_URL: postgresql://postgres:postgres@localhost:5432/global_comm_erp
+  # The app/test runtime connects as the restricted, non-superuser erp_app
+  # role (provisioned by the "Provision least-privilege role" step below) —
+  # RLS's FORCE is silently inert for a superuser, so tests must not run as
+  # `postgres` (see src/shared/kernel/env.ts, docs/architecture.md §5.2).
+  DATABASE_URL: postgresql://erp_app:erp_app_dev_password@localhost:5432/global_comm_erp
+  DATABASE_ADMIN_URL: postgresql://postgres:postgres@localhost:5432/global_comm_erp
   NODE_ENV: test
   LOG_LEVEL: warn
+  # CI-only dummy values — not real secrets, just satisfy the env schema
+  # for this disposable test database (see .env.example for the local shape).
+  ENCRYPTION_KEY: "/NYUyBtD7MYOBWsi37PjgXi+yfOysZfFC8nWWMIis0M="
+  AUTH_SECRET: "IKz6FPK5N6y7bfdhcYfVg1dZG8Ks0t51Tr/rUVNEXP4="
 
 jobs:
   # A single sequential pipeline, as required by the build contract (§5):
@@ -68,6 +77,9 @@ jobs:
 
       - name: Migration dry-run against a disposable database
         run: pnpm db:migrate
+
+      - name: Provision least-privilege app role
+        run: pnpm db:provision
 
       - name: Integration tests
         run: pnpm test:integration

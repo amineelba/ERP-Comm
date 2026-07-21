@@ -14,6 +14,10 @@ const ALLOWED_PATH_SEGMENTS = [
   "/src/shared/db/",
   "/src/shared/adapters/",
   "/infrastructure/",
+  // Tests that verify the DB layer itself (migrations, RLS, tenant
+  // isolation) legitimately need a raw client — everything else must go
+  // through a repository, same as production code.
+  "/tests/integration/db/",
 ];
 
 const RESTRICTED_SOURCES = new Set(["pg"]);

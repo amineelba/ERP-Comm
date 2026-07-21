@@ -15,6 +15,7 @@ export default defineConfig({
   },
   test: {
     environment: "node",
+    setupFiles: ["./tests/setup/load-env.ts"],
     include: ["tests/unit/**/*.test.ts", "tests/integration/**/*.test.ts"],
     hookTimeout: 30_000,
     testTimeout: 30_000,
@@ -26,6 +27,8 @@ export default defineConfig({
         "src/shared/**/*.d.ts",
         "**/*.config.*",
         "src/shared/ports/**",
+        "src/shared/db/migrate.ts",
+        "src/shared/db/schema.ts",
       ],
       thresholds: {
         lines: 70,

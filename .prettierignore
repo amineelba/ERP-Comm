@@ -6,3 +6,9 @@ playwright-report/
 test-results/
 pnpm-lock.yaml
 drizzle/
+
+# Reference/content docs — not reformatted, kept byte-accurate to source.
+docs/**/*.md
+
+# drizzle-kit generated — do not hand-format.
+src/shared/db/migrations/meta/

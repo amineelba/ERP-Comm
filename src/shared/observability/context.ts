@@ -16,10 +16,7 @@ export interface RequestContext {
 
 const storage = new AsyncLocalStorage<RequestContext>();
 
-export function runWithContext<T>(
-  context: Partial<RequestContext>,
-  fn: () => T,
-): T {
+export function runWithContext<T>(context: Partial<RequestContext>, fn: () => T): T {
   const merged: RequestContext = {
     correlationId: context.correlationId ?? randomUUID(),
     ...(context.tenantId !== undefined && { tenantId: context.tenantId }),

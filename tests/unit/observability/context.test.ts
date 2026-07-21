@@ -1,5 +1,9 @@
 import { describe, expect, it } from "vitest";
-import { getContext, getCorrelationId, runWithContext } from "@/shared/observability/context";
+import {
+  getContext,
+  getCorrelationId,
+  runWithContext,
+} from "@/shared/observability/context";
 
 describe("runWithContext", () => {
   it("has no context outside runWithContext", () => {
